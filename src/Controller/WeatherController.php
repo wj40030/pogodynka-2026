@@ -3,7 +3,7 @@
 namespace App\Controller;
 
 use App\Repository\LocationRepository;
-use App\Repository\MeasurementRepository;
+use App\Service\WeatherUtil;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -20,23 +20,14 @@ final class WeatherController extends AbstractController
         string $city,
         ?string $country,
         LocationRepository $locationRepository,
-        MeasurementRepository $repository
+        WeatherUtil $util,
     ): Response
     {
-        $query = $locationRepository->createQueryBuilder('location')
-            ->where('LOWER(location.city) = LOWER(:city)')
-            ->setParameter('city', $city);
+        $location = $locationRepository->findOneByCityAndCountry($city, $country);
 
-        if ($country !== null) {
-            $query->andWhere('UPPER(location.country) = :country')
-                ->setParameter('country', strtoupper($country));
-        }
-
-        $locations = $query->getQuery()->getResult();
-
-        $location = $locations[0] ?? null;
-
-        $measurements = $repository->findByLocation($location);
+        $measurements = $location !== null
+            ? $util->getWeatherForLocation($location)
+            : [];
 
         return $this->render('weather/city.html.twig', [
             'controller_name' => 'WeatherController',

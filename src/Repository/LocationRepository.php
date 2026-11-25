@@ -16,6 +16,20 @@ class LocationRepository extends ServiceEntityRepository
         parent::__construct($registry, Location::class);
     }
 
+    public function findOneByCityAndCountry(string $city, ?string $countryCode): ?Location
+    {
+        $query = $this->createQueryBuilder('location')
+            ->where('LOWER(location.city) = LOWER(:city)')
+            ->setParameter('city', $city);
+
+        if ($countryCode !== null) {
+            $query->andWhere('UPPER(location.country) = :country')
+                ->setParameter('country', strtoupper($countryCode));
+        }
+
+        return $query->setMaxResults(1)->getQuery()->getOneOrNullResult();
+    }
+
 //    /**
 //     * @return Location[] Returns an array of Location objects
 //     */
