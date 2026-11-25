@@ -3,21 +3,33 @@
 namespace App\Tests\Entity;
 
 use App\Entity\Measurement;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class MeasurementTest extends TestCase
 {
-    public function testGetFahrenheit(): void
+    #[DataProvider('dataGetFahrenheit')]
+    public function testGetFahrenheit(string $celsius, string $expectedFahrenheit): void
     {
         $measurement = new Measurement();
+        $measurement->setCelsius($celsius);
 
-        $measurement->setCelsius('0');
-        $this->assertSame(32.0, $measurement->getFahrenheit());
+        $this->assertEqualsWithDelta((float) $expectedFahrenheit, $measurement->getFahrenheit(), 1e-9);
+    }
 
-        $measurement->setCelsius('-100');
-        $this->assertSame(-148.0, $measurement->getFahrenheit());
-
-        $measurement->setCelsius('100');
-        $this->assertSame(212.0, $measurement->getFahrenheit());
+    public static function dataGetFahrenheit(): array
+    {
+        return [
+            ['0', '32'],
+            ['-100', '-148'],
+            ['100', '212'],
+            ['0.5', '32.9'],
+            ['-0.5', '31.1'],
+            ['36.6', '97.88'],
+            ['-12.5', '9.5'],
+            ['-40', '-40'],
+            ['25', '77'],
+            ['0.01', '32.018'],
+        ];
     }
 }
