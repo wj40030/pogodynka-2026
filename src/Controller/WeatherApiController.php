@@ -28,6 +28,7 @@ final class WeatherApiController extends AbstractController
         $rows = array_map(static fn (Measurement $measurement) => [
             'date' => $measurement->getDate()->format('Y-m-d'),
             'celsius' => $measurement->getCelsius(),
+            'fahrenheit' => $measurement->getFahrenheit(),
         ], $measurements);
 
         $data = [
@@ -52,9 +53,9 @@ final class WeatherApiController extends AbstractController
                     : '"' . str_replace('"', '""', $value) . '"',
                 [$city, $country],
             );
-            $csv = "city,country,date,celsius\r\n";
+            $csv = "city,country,date,celsius,fahrenheit\r\n";
             foreach ($rows as $row) {
-                $csv .= implode(',', [...$location, $row['date'], $row['celsius']]) . "\r\n";
+                $csv .= implode(',', [...$location, $row['date'], $row['celsius'], $row['fahrenheit']]) . "\r\n";
             }
 
             return new Response($csv, 200, [

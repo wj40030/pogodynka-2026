@@ -5,7 +5,7 @@
         {{ value|raw }}
     {%- endif -%}
 {%- endmacro -%}
-city,country,date,celsius{{ "\r\n" -}}
+city,country,date,celsius,fahrenheit{{ "\r\n" -}}
 {% for measurement in measurements -%}
-    {{ _self.field(city) }},{{ _self.field(country) }},{{ measurement.date }},{{ measurement.celsius }}{{ "\r\n" -}}
+    {{ _self.field(city) }},{{ _self.field(country) }},{{ measurement.date }},{{ measurement.celsius }},{{ measurement.fahrenheit }}{{ "\r\n" -}}
 {% endfor %}

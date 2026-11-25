@@ -5,7 +5,8 @@
 {% for measurement in measurements %}
         {
             "date": {{ measurement.date|json_encode|raw }},
-            "celsius": {{ measurement.celsius|json_encode|raw }}
+            "celsius": {{ measurement.celsius|json_encode|raw }},
+            "fahrenheit": {{ measurement.fahrenheit|json_encode|raw }}
         }{{ loop.last ? '' : ',' }}
 {% endfor %}
     ]
