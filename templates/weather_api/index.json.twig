@@ -1,0 +1,12 @@
+{
+    "city": {{ city|json_encode|raw }},
+    "country": {{ country|json_encode|raw }},
+    "measurements": [
+{% for measurement in measurements %}
+        {
+            "date": {{ measurement.date|json_encode|raw }},
+            "celsius": {{ measurement.celsius|json_encode|raw }}
+        }{{ loop.last ? '' : ',' }}
+{% endfor %}
+    ]
+}

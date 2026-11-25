@@ -18,6 +18,7 @@ final class WeatherApiController extends AbstractController
         #[MapQueryParameter] string $city,
         WeatherUtil $weatherUtil,
         #[MapQueryParameter(validationFailedStatusCode: Response::HTTP_BAD_REQUEST)] string $format = 'json',
+        #[MapQueryParameter('twig')] bool $twig = false,
     ): Response {
         if (!in_array($format, ['json', 'csv'], true)) {
             throw new BadRequestHttpException('Invalid query parameter "format".');
@@ -28,6 +29,21 @@ final class WeatherApiController extends AbstractController
             'date' => $measurement->getDate()->format('Y-m-d'),
             'celsius' => $measurement->getCelsius(),
         ], $measurements);
+
+        $data = [
+            'city' => $city,
+            'country' => $country,
+            'measurements' => $rows,
+        ];
+
+        if ($twig) {
+            $response = new Response();
+            $response->headers->set('Content-Type', $format === 'csv'
+                ? 'text/plain; charset=UTF-8'
+                : 'application/json');
+
+            return $this->render("weather_api/index.$format.twig", $data, $response);
+        }
 
         if ($format === 'csv') {
             $location = array_map(
@@ -46,10 +62,6 @@ final class WeatherApiController extends AbstractController
             ]);
         }
 
-        return $this->json([
-            'city' => $city,
-            'country' => $country,
-            'measurements' => $rows,
-        ]);
+        return $this->json($data);
     }
 }
