@@ -5,12 +5,14 @@ namespace App\Service;
 
 use App\Entity\Location;
 use App\Entity\Measurement;
+use App\Repository\LocationRepository;
 use App\Repository\MeasurementRepository;
 
 class WeatherUtil
 {
     public function __construct(
         private readonly MeasurementRepository $repository,
+        private readonly LocationRepository $locationRepository,
     ) {
     }
 
@@ -25,9 +27,9 @@ class WeatherUtil
     /**
      * @return Measurement[]
      */
-    public function getWeatherForCountryAndCity(string $countryCode, string $city): array
+    public function getWeatherForCountryAndCity(?string $countryCode, string $city): array
     {
-
-        return [];
+        $location = $this->locationRepository->findOneByCityAndCountry($city, $countryCode);
+        return $location !== null ? $this->getWeatherForLocation($location) : [];
     }
 }

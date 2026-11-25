@@ -25,9 +25,10 @@ final class WeatherController extends AbstractController
     {
         $location = $locationRepository->findOneByCityAndCountry($city, $country);
 
-        $measurements = $location !== null
-            ? $util->getWeatherForLocation($location)
-            : [];
+        if ($location === null) {
+            throw $this->createNotFoundException('Location not found.');
+        }
+        $measurements = $util->getWeatherForCountryAndCity($country, $city);
 
         return $this->render('weather/city.html.twig', [
             'controller_name' => 'WeatherController',
