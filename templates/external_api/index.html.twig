@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Weather forecast{% endblock %}
+
+{% block body %}
+    <h1>Weather forecast</h1>
+
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        <button type="submit" class="btn btn-primary">Show forecast</button>
+    {{ form_end(form) }}
+
+    {% if weather_data is not null %}
+        {% set daily = weather_data.daily ?? {} %}
+        {% set units = weather_data.daily_units ?? {} %}
+
+        {% if daily.time is defined and daily.time is not empty %}
+            <section class="mt-4">
+                <h2>Daily forecast</h2>
+                <p>Coordinates: {{ weather_data.latitude }}, {{ weather_data.longitude }} · Time zone: {{ weather_data.timezone }}</p>
+
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th scope="col">Date</th>
+                                <th scope="col">High temperature ({{ units.temperature_2m_max ?? '°C' }})</th>
+                                <th scope="col">Low temperature ({{ units.temperature_2m_min ?? '°C' }})</th>
+                                <th scope="col">Total precipitation ({{ units.precipitation_sum ?? 'mm' }})</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for index, day in daily.time %}
+                                <tr>
+                                    <th scope="row"><time datetime="{{ day }}">{{ day }}</time></th>
+                                    <td>{{ daily.temperature_2m_max[index] ?? '—' }}</td>
+                                    <td>{{ daily.temperature_2m_min[index] ?? '—' }}</td>
+                                    <td>{{ daily.precipitation_sum[index] ?? '—' }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        {% else %}
+            <p class="alert alert-warning mt-4">No daily forecast available.</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}
